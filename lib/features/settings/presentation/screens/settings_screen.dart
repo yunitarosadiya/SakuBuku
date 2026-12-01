@@ -9,6 +9,7 @@ import 'package:sakubuku/core/constants/app_colors.dart';
 import 'package:sakubuku/core/services/storage_service.dart';
 import 'package:sakubuku/features/transactions/data/models/transaction_model.dart';
 import 'package:sakubuku/features/transactions/presentation/providers/transaction_provider.dart';
+import 'package:sakubuku/features/transactions/presentation/providers/user_name_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 enum _ExportRangeType {
@@ -549,8 +550,50 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _showEditNameDialog(
+    BuildContext context,
+    WidgetRef ref,
+    String currentName,
+  ) async {
+    // Isi awal TextField sesuai nama yang sedang tampil
+    final controller = TextEditingController(text: currentName);
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Edit Nama Pengguna'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            hintText: 'Masukkan nama panggilan',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              // Simpan nama baru ke SharedPreferences & update state Riverpod
+              await ref
+                  .read(userNameProvider.notifier)
+                  .updateUserName(controller.text);
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+  }
+  
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userName = ref.watch(userNameProvider);
     final storageAsync = ref.watch(storageInfoProvider);
 
     return Scaffold(
@@ -562,42 +605,71 @@ class SettingsScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Profil Sapaan Sederhana
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardTheme.color,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.borderLight),
-              ),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 26,
-                    backgroundColor: AppColors.primaryLight.withValues(alpha: 0.2),
-                    child: const Icon(Icons.person, color: AppColors.primary, size: 28),
-                  ),
-                  const SizedBox(width: 16),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Pengguna SakuBuku',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Mode Privat (100% Offline-First)',
-                          style: TextStyle(fontSize: 12, color: AppColors.incomeDark, fontWeight: FontWeight.w600),
-                        ),
-                      ],
+            // 1. Profil Sapaan Sederhana (Klik untuk Edit Nama)
+            InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => _showEditNameDialog(context, ref, userName),
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardTheme.color,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.borderLight),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor:
+                          AppColors.primaryLight.withValues(alpha: 0.2),
+                      child: const Icon(
+                        Icons.person,
+                        color: AppColors.primary,
+                        size: 28,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  userName,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Icon(
+                                Icons.edit,
+                                size: 16,
+                                color: AppColors.primary,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Mode Privat (100% Offline-First)',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.incomeDark,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 24),
 
             // 2. Widget Pemantau Penyimpanan (Bukti Fitur Kompresi)
             const Text(

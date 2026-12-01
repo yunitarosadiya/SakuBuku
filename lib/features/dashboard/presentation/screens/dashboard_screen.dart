@@ -7,6 +7,7 @@ import 'package:sakubuku/core/utils/date_formatter.dart';
 import 'package:sakubuku/features/transactions/data/models/transaction_model.dart';
 import 'package:sakubuku/features/transactions/presentation/providers/transaction_provider.dart';
 import 'package:sakubuku/features/transactions/presentation/screens/add_transaction_screen.dart';
+import 'package:sakubuku/features/transactions/presentation/providers/user_name_provider.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -16,6 +17,7 @@ class DashboardScreen extends ConsumerWidget {
     final balanceAsync = ref.watch(balanceSummaryProvider);
     final todayAsync = ref.watch(todayTransactionsProvider);
     final storageAsync = ref.watch(storageInfoProvider);
+    final userName = ref.watch(userNameProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -32,7 +34,7 @@ class DashboardScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header Sapaan & Storage Badge
-                _buildHeader(context, storageAsync),
+                _buildHeader(context, storageAsync, userName),
                 const SizedBox(height: 20),
 
                 // Kartu Saldo Utama (Balance Card)
@@ -101,15 +103,20 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, AsyncValue<dynamic> storageAsync) {
+  Widget _buildHeader(BuildContext context, AsyncValue<dynamic> storageAsync, String userName) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
+        Expanded( 
+          child: GestureDetector( 
+            onTap: () {
+              
+            },
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Halo Yunita!',
+              '$userName',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 2),
@@ -119,6 +126,8 @@ class DashboardScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    ),
         // Storage Usage Badge (Pembuktian Efisiensi Kompresi)
         storageAsync.when(
           data: (info) => Container(

@@ -213,7 +213,7 @@ class TransactionHistoryScreen extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      
+                       
                       if (item.hasReceipt) ...[
                         const SizedBox(width: 6),
                         const Icon(Icons.attach_file, size: 14, color: AppColors.primary),
